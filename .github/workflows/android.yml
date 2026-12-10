@@ -176,7 +176,7 @@ jobs:
               setContentView(page);
               update();
           }
-
+ 
           void update() {
               category.setText(categories[index]);
               title.setText(titles[index]);
@@ -184,7 +184,7 @@ jobs:
               deepen.setText(detail ? "Torna alla pillola" : "Approfondisci");
           }
       }
-      EOF
+          EOF
 
       - name: Build FreeMind APK
         run: gradle assembleDebug
