@@ -29,32 +29,29 @@ jobs:
       - name: Create Android project
         run: |
           mkdir -p app/src/main/java/it/freemind/app
+          mkdir -p app/src/main/res/mipmap-hdpi
+          mkdir -p app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/mipmap-xhdpi
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-          cat > settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "FreeMind"
-          include ':app'
-          EOF
+      - name: Check icon
+        run: |
+          ls -la
 
-          cat > build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application' version '8.7.3' apply false
-          }
-          EOF
+      - name: Create Gradle settings
+        run: |
+          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
+          echo "dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }" >> settings.gradle
+          echo "rootProject.name = 'FreeMind'" >> settings.gradle
+          echo "include ':app'" >> settings.gradle
 
+      - name: Create root build file
+        run: |
+          echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > build.gradle
+
+      - name: Create app build file
+        run: |
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
@@ -68,18 +65,20 @@ jobs:
                   applicationId 'it.freemind.app'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '2.0'
               }
           }
           EOF
 
+      - name: Create Android manifest
+        run: |
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:label="FreeMind"
-                  android:allowBackup="true">
+                  android:icon="@android:drawable/ic_menu_info_details">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
@@ -92,80 +91,79 @@ jobs:
           </manifest>
           EOF
 
+      - name: Create FreeMind app
+        run: |
           cat > app/src/main/java/it/freemind/app/MainActivity.java <<'EOF'
           package it.freemind.app;
 
           import android.app.Activity;
           import android.os.Bundle;
           import android.graphics.Color;
-          import android.graphics.Typeface;
           import android.view.Gravity;
-          import android.widget.*;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Button;
 
           public class MainActivity extends Activity {
+              int index = 0;
 
-              TextView lesson;
+              String[] titles = {
+                  "Il cervello",
+                  "La storia",
+                  "La scienza",
+                  "La tecnologia"
+              };
+
+              String[] texts = {
+                  "Il cervello contiene circa 86 miliardi di neuroni.",
+                  "La scrittura ha permesso di conservare il sapere.",
+                  "La luce viaggia a circa 300.000 km al secondo.",
+                  "L'intelligenza artificiale impara dai dati."
+              };
+
+              TextView title;
+              TextView content;
 
               @Override
-              protected void onCreate(Bundle savedInstanceState) {
+              public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
                   LinearLayout page = new LinearLayout(this);
                   page.setOrientation(LinearLayout.VERTICAL);
-                  page.setPadding(28, 45, 28, 28);
-                  page.setBackgroundColor(Color.rgb(247,248,252));
+                  page.setGravity(Gravity.CENTER);
+                  page.setPadding(28, 40, 28, 28);
+                  page.setBackgroundColor(Color.rgb(12, 24, 55));
 
-                  TextView title = new TextView(this);
+                  title = new TextView(this);
                   title.setText("FreeMind");
-                  title.setTextSize(34);
-                  title.setTypeface(null, Typeface.BOLD);
-                  title.setTextColor(Color.rgb(40,55,100));
-                  page.addView(title);
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(32);
+                  title.setGravity(Gravity.CENTER);
 
-                  TextView subtitle = new TextView(this);
-                  subtitle.setText("La conoscenza, un piccolo passo alla volta.");
-                  subtitle.setTextSize(16);
-                  subtitle.setTextColor(Color.DKGRAY);
-                  page.addView(subtitle);
-
-                  TextView heading = new TextView(this);
-                  heading.setText("\nLa tua pillola di oggi");
-                  heading.setTextSize(22);
-                  heading.setTypeface(null, Typeface.BOLD);
-                  heading.setTextColor(Color.BLACK);
-                  page.addView(heading);
-
-                  lesson = new TextView(this);
-                  lesson.setText("\nLO SAPEVI?\n\nIl cervello umano contiene circa 86 miliardi di neuroni. Queste cellule comunicano tra loro attraverso segnali elettrici e chimici.\n\nAnche pochi minuti di apprendimento ogni giorno possono aiutarti a costruire nuove conoscenze.");
-                  lesson.setTextSize(18);
-                  lesson.setTextColor(Color.DKGRAY);
-                  lesson.setPadding(20,25,20,25);
-                  lesson.setBackgroundColor(Color.WHITE);
-                  page.addView(lesson);
+                  content = new TextView(this);
+                  content.setTextColor(Color.WHITE);
+                  content.setTextSize(20);
+                  content.setGravity(Gravity.CENTER);
+                  content.setPadding(10, 40, 10, 40);
 
                   Button next = new Button(this);
                   next.setText("Scopri un'altra pillola");
+                  next.setOnClickListener(v -> {
+                      index = (index + 1) % titles.length;
+                      update();
+                  });
+
+                  page.addView(title);
+                  page.addView(content);
                   page.addView(next);
 
-                  Button deep = new Button(this);
-                  deep.setText("Approfondisci");
-                  page.addView(deep);
-
-                  TextView footer = new TextView(this);
-                  footer.setText("\nImpara qualcosa di nuovo. Ogni giorno.");
-                  footer.setGravity(Gravity.CENTER);
-                  footer.setTextSize(14);
-                  page.addView(footer);
-
-                  next.setOnClickListener(v ->
-                      lesson.setText("\nCURIOSITÀ SCIENTIFICA\n\nLa luce del Sole impiega circa 8 minuti e 20 secondi per raggiungere la Terra.\n\nQuesto significa che quando guardiamo il Sole, lo vediamo com'era poco più di otto minuti fa.")
-                  );
-
-                  deep.setOnClickListener(v ->
-                      lesson.setText("\nAPPROFONDIMENTO\n\nLa luce viaggia nel vuoto a circa 300.000 chilometri al secondo. La distanza media tra Terra e Sole è di circa 150 milioni di chilometri.\n\nDividendo questa distanza per la velocità della luce otteniamo circa 500 secondi, cioè 8 minuti e 20 secondi.")
-                  );
-
                   setContentView(page);
+                  update();
+              }
+
+              void update() {
+                  title.setText("FreeMind\n" + titles[index]);
+                  content.setText(texts[index]);
               }
           }
           EOF
@@ -173,7 +171,7 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload FreeMind APK
         uses: actions/upload-artifact@v4
         with:
           name: FreeMind-APK
