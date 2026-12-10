@@ -3,20 +3,178 @@ name: Build FreeMind APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare Java
-        uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Build APK
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Create Android project
         run: |
-          echo "Il progetto Android FreeMind verrà compilato qui."
+          mkdir -p app/src/main/java/it/freemind/app
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "FreeMind"
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'it.freemind.app'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'it.freemind.app'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:label="FreeMind"
+                  android:allowBackup="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/it/freemind/app/MainActivity.java <<'EOF'
+          package it.freemind.app;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.view.Gravity;
+          import android.widget.*;
+
+          public class MainActivity extends Activity {
+
+              TextView lesson;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  LinearLayout page = new LinearLayout(this);
+                  page.setOrientation(LinearLayout.VERTICAL);
+                  page.setPadding(28, 45, 28, 28);
+                  page.setBackgroundColor(Color.rgb(247,248,252));
+
+                  TextView title = new TextView(this);
+                  title.setText("FreeMind");
+                  title.setTextSize(34);
+                  title.setTypeface(null, Typeface.BOLD);
+                  title.setTextColor(Color.rgb(40,55,100));
+                  page.addView(title);
+
+                  TextView subtitle = new TextView(this);
+                  subtitle.setText("La conoscenza, un piccolo passo alla volta.");
+                  subtitle.setTextSize(16);
+                  subtitle.setTextColor(Color.DKGRAY);
+                  page.addView(subtitle);
+
+                  TextView heading = new TextView(this);
+                  heading.setText("\nLa tua pillola di oggi");
+                  heading.setTextSize(22);
+                  heading.setTypeface(null, Typeface.BOLD);
+                  heading.setTextColor(Color.BLACK);
+                  page.addView(heading);
+
+                  lesson = new TextView(this);
+                  lesson.setText("\nLO SAPEVI?\n\nIl cervello umano contiene circa 86 miliardi di neuroni. Queste cellule comunicano tra loro attraverso segnali elettrici e chimici.\n\nAnche pochi minuti di apprendimento ogni giorno possono aiutarti a costruire nuove conoscenze.");
+                  lesson.setTextSize(18);
+                  lesson.setTextColor(Color.DKGRAY);
+                  lesson.setPadding(20,25,20,25);
+                  lesson.setBackgroundColor(Color.WHITE);
+                  page.addView(lesson);
+
+                  Button next = new Button(this);
+                  next.setText("Scopri un'altra pillola");
+                  page.addView(next);
+
+                  Button deep = new Button(this);
+                  deep.setText("Approfondisci");
+                  page.addView(deep);
+
+                  TextView footer = new TextView(this);
+                  footer.setText("\nImpara qualcosa di nuovo. Ogni giorno.");
+                  footer.setGravity(Gravity.CENTER);
+                  footer.setTextSize(14);
+                  page.addView(footer);
+
+                  next.setOnClickListener(v ->
+                      lesson.setText("\nCURIOSITÀ SCIENTIFICA\n\nLa luce del Sole impiega circa 8 minuti e 20 secondi per raggiungere la Terra.\n\nQuesto significa che quando guardiamo il Sole, lo vediamo com'era poco più di otto minuti fa.")
+                  );
+
+                  deep.setOnClickListener(v ->
+                      lesson.setText("\nAPPROFONDIMENTO\n\nLa luce viaggia nel vuoto a circa 300.000 chilometri al secondo. La distanza media tra Terra e Sole è di circa 150 milioni di chilometri.\n\nDividendo questa distanza per la velocità della luce otteniamo circa 500 secondi, cioè 8 minuti e 20 secondi.")
+                  );
+
+                  setContentView(page);
+              }
+          }
+          EOF
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeMind-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
