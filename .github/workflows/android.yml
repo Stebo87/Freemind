@@ -26,18 +26,10 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Prepare Android project
+      - name: Create Android project
         run: |
           mkdir -p app/src/main/java/it/freemind/app
-          mkdir -p app/src/main/res/drawable
-          mkdir -p app/src/main/res/mipmap-hdpi
-          mkdir -p app/src/main/res/mipmap-mdpi
-          mkdir -p app/src/main/res/mipmap-xhdpi
-          mkdir -p app/src/main/res/mipmap-xxhdpi
-          mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-      - name: Create Gradle settings
-        run: |
           cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
@@ -63,8 +55,6 @@ jobs:
           }
           EOF
 
-      - name: Create app configuration
-        run: |
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
@@ -88,8 +78,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="FreeMind"
-                  android:icon="@mipmap/ic_launcher">
+                  android:label="FreeMind">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
@@ -102,88 +91,124 @@ jobs:
           </manifest>
           EOF
 
-      - name: Generate app icon
-        run: |
-          pip install Pillow
+          cat > app/src/main/java/it/freemind/app/MainActivity.java <<'EOF'
+          package it.freemind.app;
 
-          python - <<'PY'
-          from PIL import Image
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.view.Gravity;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Button;
 
-          img = Image.open("freemind-icon.png").convert("RGBA")
-          size = min(img.size)
-          left = (img.width - size) // 2
-          top = (img.height - size) // 2
-          img = img.crop((left, top, left + size, top + size))
+          public class MainActivity extends Activity {
+              int index = 0;
+              boolean detail = false;
 
-          sizes = {
-              "mdpi": 48,
-              "hdpi": 72,
-              "xhdpi": 96,
-              "xxhdpi": 144,
-              "xxxhdpi": 192
-          }
+              String[] titles = {
+                  "Il cervello umano",
+                  "I segreti dello spazio",
+                  "La storia della scrittura",
+                  "L'intelligenza artificiale"
+              };
 
-          for density, dimension in sizes.items():
-              folder = f"app/src/main/res/mipmap-{density}"
-              img.resize((dimension, dimension)).save(
-                  f"{folder}/ic_launcher.png"
-              )
-          PY
+              String[] categories = {
+                  "SCIENZA", "UNIVERSO", "STORIA", "TECNOLOGIA"
+              };
 
-              subtitle.setGravity(Gravity.CENTER);
+              String[] texts = {
+                  "Il cervello umano contiene circa 86 miliardi di neuroni.",
+                  "La luce del Sole impiega circa 8 minuti per raggiungere la Terra.",
+                  "La scrittura ha permesso all'umanità di conservare e trasmettere il sapere.",
+                  "L'intelligenza artificiale individua schemi nei dati per svolgere diversi compiti."
+              };
 
-              category = new TextView(this);
-              category.setTextColor(Color.rgb(225, 190, 110));
-              category.setTextSize(13);
-              category.setGravity(Gravity.CENTER);
-              category.setPadding(0, 55, 0, 12);
+              String[] details = {
+                  "I neuroni sono cellule specializzate che comunicano attraverso segnali elettrici e chimici. Le loro connessioni, chiamate sinapsi, rendono possibile imparare, ricordare e pensare.",
+                  "La luce viaggia a circa 300.000 chilometri al secondo. Quando osserviamo il Sole, lo vediamo quindi com'era poco più di otto minuti fa.",
+                  "Le prime forme di scrittura comparvero migliaia di anni fa. Grazie a esse fu possibile registrare scambi commerciali, leggi, racconti e conoscenze.",
+                  "I sistemi di intelligenza artificiale vengono addestrati usando grandi quantità di dati. Elaborano informazioni e producono risultati secondo modelli appresi."
+              };
 
-              title = new TextView(this);
-              title.setTextColor(Color.WHITE);
-              title.setTextSize(25);
-              title.setTypeface(null, Typeface.BOLD);
-              title.setGravity(Gravity.CENTER);
+              TextView category, title, content;
+              Button next, deepen;
 
-              content = new TextView(this);
-              content.setTextColor(Color.WHITE);
-              content.setTextSize(18);
-              content.setGravity(Gravity.CENTER);
-              content.setPadding(5, 25, 5, 25);
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
 
-              deepen = new Button(this);
-              deepen.setText("Approfondisci");
-              deepen.setOnClickListener(v -> {
-                  detail = !detail;
+                  LinearLayout page = new LinearLayout(this);
+                  page.setOrientation(LinearLayout.VERTICAL);
+                  page.setPadding(28, 35, 28, 28);
+                  page.setBackgroundColor(Color.rgb(12, 24, 55));
+
+                  TextView logo = new TextView(this);
+                  logo.setText("FreeMind");
+                  logo.setTextSize(30);
+                  logo.setTypeface(null, Typeface.BOLD);
+                  logo.setTextColor(Color.WHITE);
+                  logo.setGravity(Gravity.CENTER);
+
+                  TextView subtitle = new TextView(this);
+                  subtitle.setText("La curiosità apre la mente");
+                  subtitle.setTextSize(15);
+                  subtitle.setTextColor(Color.rgb(225, 190, 110));
+                  subtitle.setGravity(Gravity.CENTER);
+
+                  category = new TextView(this);
+                  category.setTextColor(Color.rgb(225, 190, 110));
+                  category.setTextSize(13);
+                  category.setGravity(Gravity.CENTER);
+                  category.setPadding(0, 55, 0, 12);
+
+                  title = new TextView(this);
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(25);
+                  title.setTypeface(null, Typeface.BOLD);
+                  title.setGravity(Gravity.CENTER);
+
+                  content = new TextView(this);
+                  content.setTextColor(Color.WHITE);
+                  content.setTextSize(18);
+                  content.setGravity(Gravity.CENTER);
+                  content.setPadding(5, 25, 5, 25);
+
+                  deepen = new Button(this);
+                  deepen.setText("Approfondisci");
+                  deepen.setOnClickListener(v -> {
+                      detail = !detail;
+                      update();
+                  });
+
+                  next = new Button(this);
+                  next.setText("Scopri un'altra pillola");
+                  next.setOnClickListener(v -> {
+                      index = (index + 1) % titles.length;
+                      detail = false;
+                      update();
+                  });
+
+                  page.addView(logo);
+                  page.addView(subtitle);
+                  page.addView(category);
+                  page.addView(title);
+                  page.addView(content);
+                  page.addView(deepen);
+                  page.addView(next);
+
+                  setContentView(page);
                   update();
-              });
+              }
 
-              next = new Button(this);
-              next.setText("Scopri un'altra pillola");
-              next.setOnClickListener(v -> {
-                  index = (index + 1) % titles.length;
-                  detail = false;
-                  update();
-              });
-
-              page.addView(logo);
-              page.addView(subtitle);
-              page.addView(category);
-              page.addView(title);
-              page.addView(content);
-              page.addView(deepen);
-              page.addView(next);
-
-              setContentView(page);
-              update();
+              void update() {
+                  category.setText(categories[index]);
+                  title.setText(titles[index]);
+                  content.setText(detail ? details[index] : texts[index]);
+                  deepen.setText(detail ? "Torna alla pillola" : "Approfondisci");
+              }
           }
- 
-          void update() {
-              category.setText(categories[index]);
-              title.setText(titles[index]);
-              content.setText(detail ? details[index] : texts[index]);
-              deepen.setText(detail ? "Torna alla pillola" : "Approfondisci");
-          }
-      }
           EOF
 
       - name: Build FreeMind APK
