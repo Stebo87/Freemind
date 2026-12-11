@@ -1,188 +1,49 @@
 package it.freemind.app;
 
-import android.app.Activity;
-import android.os.Bundle;
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import android.widget.*;
+import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final int BG = Color.rgb(8,15,32);
-    private static final int CARD = Color.rgb(18,31,57);
-    private static final int GOLD = Color.rgb(217,182,111);
-    private static final int WHITE = Color.rgb(245,246,250);
-    private static final int MUTED = Color.rgb(169,181,201);
-    private LinearLayout page;
-    private String category = "TUTTE";
-    private Pill current;
-    private final Random random = new Random();
-    private final List<Pill> pills = new ArrayList<>();
-
-    private static class Pill {
-        String category, title, intro, detail;
-        Pill(String c, String t, String i, String d) {
-            category=c; title=t; intro=i; detail=d;
-        }
-    }
-
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().setStatusBarColor(BG);
-        getWindow().setNavigationBarColor(BG);
-        loadContent();
-        render();
-        choosePill();
-    }
-
-    private void add(String c, String t, String i, String d) {
-        pills.add(new Pill(c,t,i,d));
-    }
-
-    private void loadContent() {
-        add("SCIENZA","Il cervello continua a cambiare","Il cervello può modificare le proprie connessioni per tutta la vita.","Questa capacità si chiama neuroplasticità. Quando impari o ripeti un'attività, alcune connessioni tra neuroni possono rafforzarsi. Possiamo quindi acquisire nuove abilità anche in età adulta.");
-        add("SCIENZA","Perché il cielo è blu?","L'atmosfera diffonde la luce blu più efficacemente di quella rossa.","La luce solare contiene molti colori. Le molecole dell'atmosfera diffondono maggiormente le lunghezze d'onda corte: per questo il cielo ci appare blu. Il fenomeno è chiamato diffusione di Rayleigh.");
-        add("SCIENZA","Il corpo comunica con impulsi elettrici","I neuroni trasmettono informazioni usando segnali elettrici e chimici.","Le cellule nervose mantengono una differenza di carica tra interno ed esterno. Quando si attivano, generano impulsi che viaggiano lungo i neuroni e coordinano sensazioni e movimenti.");
-        add("SCIENZA","L'acqua calda può congelare prima?","In alcune condizioni l'acqua inizialmente più calda può congelare prima.","È noto come effetto Mpemba. Non si verifica sempre: può dipendere da evaporazione, convezione, contenitore e condizioni iniziali. È un fenomeno ancora studiato.");
-        add("SCIENZA","Il DNA è incredibilmente compatto","Il DNA contenuto in una cellula, se disteso, misura circa due metri.","Il DNA è ripiegato e organizzato in cromosomi. Questo sistema permette di conservare una quantità enorme di informazioni biologiche in uno spazio microscopico.");
-        add("UNIVERSO","Un giorno su Venere dura più di un anno","Venere ruota su se stesso più lentamente di quanto orbiti intorno al Sole.","Una rotazione completa rispetto alle stelle dura circa 243 giorni terrestri, mentre un'orbita intorno al Sole dura circa 225 giorni.");
-        add("UNIVERSO","La luce del Sole è già vecchia di otto minuti","La luce impiega circa otto minuti e venti secondi per arrivare sulla Terra.","Quando osserviamo il Sole, lo vediamo com'era poco più di otto minuti fa. La luce viaggia velocemente, ma le distanze astronomiche sono enormi.");
-        add("UNIVERSO","Saturno ha una densità inferiore all'acqua","La densità media di Saturno è inferiore a quella dell'acqua.","Si dice spesso che Saturno potrebbe galleggiare in un oceano abbastanza grande. È un paragone teorico: non esiste un contenitore adatto per provarlo davvero.");
-        add("UNIVERSO","Lo spazio non è completamente vuoto","Anche nelle regioni più vuote esistono particelle, radiazione e campi.","Il vuoto cosmico contiene quantità molto basse di materia, ma non è un nulla assoluto. È attraversato da radiazione elettromagnetica e permeato da campi fisici.");
-        add("UNIVERSO","I tramonti su Marte possono essere blu","La polvere marziana può rendere bluastre le zone vicine al Sole al tramonto.","La polvere fine nell'atmosfera di Marte diffonde la luce in modo diverso rispetto all'atmosfera terrestre. I rover hanno fotografato tramonti con tonalità insolite.");
-        add("STORIA","Cleopatra visse più vicino a noi che alle piramidi","Cleopatra visse circa 2.500 anni dopo la costruzione della Grande Piramide.","La Grande Piramide fu costruita nel III millennio a.C. Cleopatra visse nel I secolo a.C.: il tempo che la separava dalla piramide era maggiore di quello che ci separa da lei.");
-        add("STORIA","I Vichinghi non avevano elmi con le corna","Le tipiche corna degli elmi vichinghi sono soprattutto un'invenzione moderna.","Non esistono prove archeologiche che gli elmi da guerra vichinghi avessero corna. L'immagine si diffuse molto più tardi, anche grazie a costumi teatrali e rappresentazioni ottocentesche.");
-        add("STORIA","Oxford è più antica dell'impero azteco","L'insegnamento a Oxford è documentato già nell'XI secolo.","A Oxford si insegnava già nel 1096. L'impero azteco si sviluppò molti secoli dopo, nel Messico centrale.");
-        add("STORIA","La prima fotografia richiese molte ore","Le prime tecniche fotografiche richiedevano esposizioni lunghissime.","La fotografia realizzata da Nicéphore Niépce intorno al 1826-1827 richiese un'esposizione di molte ore. Le tecniche successive ridussero progressivamente i tempi.");
-        add("STORIA","I samurai non erano solo combattenti","I samurai ebbero ruoli militari, amministrativi e politici in Giappone.","Nel corso dei secoli la classe dei samurai cambiò molto. In alcuni periodi molti ricoprirono incarichi burocratici e culturali, oltre a quelli militari.");
-        add("TECNOLOGIA","Il primo sito web è ancora consultabile","Il primo sito web fu creato al CERN e spiegava il progetto World Wide Web.","Tim Berners-Lee sviluppò il World Wide Web al CERN. Il primo sito descriveva come funzionava il sistema di pagine collegate e come crearne di nuove.");
-        add("TECNOLOGIA","Il GPS funziona anche grazie alla relatività","Gli orologi dei satelliti GPS devono correggere effetti previsti dalla relatività.","La velocità dei satelliti e la gravità a cui sono sottoposti fanno scorrere i loro orologi a ritmi leggermente diversi da quelli sulla Terra. Senza correzioni, la posizione accumulerebbe errori.");
-        add("TECNOLOGIA","Il codice QR nasce nelle fabbriche","Il codice QR fu inventato in Giappone per tracciare componenti automobilistici.","Fu sviluppato nel 1994 da Denso Wave per identificare rapidamente parti e componenti. La sua capacità di contenere informazioni ne ha favorito la diffusione.");
-        add("TECNOLOGIA","Il primo mouse era di legno","Uno dei primi prototipi di mouse per computer aveva un involucro in legno.","Douglas Engelbart e il suo gruppo svilupparono il dispositivo negli anni Sessanta. Il prototipo utilizzava rotelle per rilevare il movimento.");
-        add("TECNOLOGIA","Internet e Web non sono la stessa cosa","Internet è la rete; il Web è uno dei servizi che funzionano su di essa.","Internet è l'infrastruttura che collega dispositivi e reti. Il World Wide Web è un sistema di documenti e risorse collegati, accessibili tramite protocolli come HTTP.");
-    }
-
-    private void render() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(22),dp(22),dp(22),dp(28));
-        page.setBackgroundColor(BG);
-        scroll.addView(page);
-        setContentView(scroll);
-
-        page.addView(label("FreeMind",30,GOLD,true));
-        TextView subtitle = label("Una piccola scoperta alla volta.",14,MUTED,false);
-        LinearLayout.LayoutParams s = lp(); s.topMargin=dp(3); page.addView(subtitle,s);
-
-        TextView heading = label("Cosa vuoi scoprire oggi?",21,WHITE,true);
-        LinearLayout.LayoutParams h=lp(); h.topMargin=dp(25); h.bottomMargin=dp(12); page.addView(heading,h);
-
-        String[] categories={"TUTTE","SCIENZA","UNIVERSO","STORIA","TECNOLOGIA"};
-        LinearLayout chips = new LinearLayout(this);
-        chips.setOrientation(LinearLayout.VERTICAL);
-        page.addView(chips,lp());
-        for(String c:categories) {
-            Button b=new Button(this);
-            b.setText(c); b.setAllCaps(false); b.setTextSize(13);
-            b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-            b.setTextColor(category.equals(c)?BG:WHITE);
-            b.setBackground(bg(category.equals(c)?GOLD:CARD,12));
-            LinearLayout.LayoutParams p=lp(); p.bottomMargin=dp(6);
-            chips.addView(b,p);
-            b.setOnClickListener(v->{category=c; render(); choosePill();});
-        }
-
-        TextView tag=label("LA TUA PILLOLA",12,GOLD,true);
-        LinearLayout.LayoutParams tp=lp(); tp.topMargin=dp(20); tp.bottomMargin=dp(10); page.addView(tag,tp);
-
-        LinearLayout card=new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(20),dp(22),dp(20),dp(20));
-        card.setBackground(bg(CARD,20));
-        page.addView(card,lp());
-
-        TextView cat=label("",12,GOLD,true); card.addView(cat);
-        TextView title=label("",24,WHITE,true);
-        LinearLayout.LayoutParams titleP=lp(); titleP.topMargin=dp(13); card.addView(title,titleP);
-        TextView intro=label("",16,MUTED,false);
-        LinearLayout.LayoutParams introP=lp(); introP.topMargin=dp(13); card.addView(intro,introP);
-        TextView detail=label("",15,WHITE,false);
-        LinearLayout.LayoutParams detailP=lp(); detailP.topMargin=dp(17); card.addView(detail,detailP);
-        Button more=new Button(this);
-        more.setText("Leggi l'approfondimento"); more.setAllCaps(false);
-        more.setTextColor(GOLD); more.setBackground(bg(Color.TRANSPARENT,10));
-        LinearLayout.LayoutParams moreP=lp(); moreP.topMargin=dp(10); card.addView(more,moreP);
-        more.setOnClickListener(v->{
-            boolean visible=detail.getVisibility()!=View.VISIBLE;
-            detail.setVisibility(visible?View.VISIBLE:View.GONE);
-            more.setText(visible?"Chiudi approfondimento":"Leggi l'approfondimento");
-        });
-        card.setTag(new View[]{cat,title,intro,detail,more});
-
-        Button next=new Button(this);
-        next.setText("Scopri un'altra pillola  →"); next.setAllCaps(false);
-        next.setTextSize(16); next.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        next.setTextColor(BG); next.setBackground(bg(GOLD,16));
-        LinearLayout.LayoutParams nextP=lp(); nextP.topMargin=dp(17); page.addView(next,nextP);
-        next.setOnClickListener(v->choosePill());
-
-        TextView footer=label("Curiosità gratuite, da portare con te.",12,MUTED,false);
-        footer.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams foot=lp(); foot.topMargin=dp(23); page.addView(footer,foot);
-    }
-
-    private void choosePill() {
-        List<Pill> options=new ArrayList<>();
-        for(Pill p:pills) if(category.equals("TUTTE")||p.category.equals(category)) options.add(p);
-        if(options.isEmpty()) return;
-        Pill selected=options.get(random.nextInt(options.size()));
-        if(options.size()>1 && selected==current) selected=options.get((options.indexOf(selected)+1)%options.size());
-        current=selected;
-        updateCard();
-    }
-
-    private void updateCard() {
-        if(page==null||current==null) return;
-        for(int i=0;i<page.getChildCount();i++) {
-            View v=page.getChildAt(i);
-            if(v instanceof LinearLayout && v.getTag() instanceof View[]) {
-                View[] a=(View[])v.getTag();
-                ((TextView)a[0]).setText(current.category);
-                ((TextView)a[1]).setText(current.title);
-                ((TextView)a[2]).setText(current.intro);
-                ((TextView)a[3]).setText(current.detail);
-                a[3].setVisibility(View.GONE);
-                ((Button)a[4]).setText("Leggi l'approfondimento");
-                break;
-            }
-        }
-    }
-
-    private TextView label(String value,int size,int color,boolean bold) {
-        TextView t=new TextView(this);
-        t.setText(value); t.setTextSize(size); t.setTextColor(color);
-        t.setLineSpacing(dp(3),1f);
-        if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        return t;
-    }
-    private LinearLayout.LayoutParams lp() {
-        return new LinearLayout.LayoutParams(-1,-2);
-    }
-    private GradientDrawable bg(int color,int radius) {
-        GradientDrawable d=new GradientDrawable();
-        d.setColor(color); d.setCornerRadius(dp(radius)); return d;
-    }
-    private int dp(int n) {
-        return (int)(n*getResources().getDisplayMetrics().density+0.5f);
-    }
+    private final int navy=Color.rgb(19,35,72), blue=Color.rgb(35,76,145), gold=Color.rgb(255,184,55), pale=Color.rgb(244,247,252);
+    private LinearLayout root, body;
+    private int current=0;
+    private final String[] titles={"La memoria non è un archivio","Perché il cielo è blu?","Il polpo ha tre cuori","La regola dei due minuti","I funghi comunicano sottoterra","La luce del Sole non è istantanea"};
+    private final String[] texts={
+        "Il cervello non conserva i ricordi come file identici: ogni volta che ricordiamo, ricostruiamo una parte dell'esperienza. Per questo un ricordo può cambiare nel tempo.",
+        "La luce solare contiene tutti i colori. Nell'atmosfera, le molecole diffondono soprattutto le lunghezze d'onda corte, come il blu: è il fenomeno chiamato diffusione di Rayleigh.",
+        "Due cuori pompano sangue verso le branchie e il terzo lo invia al resto del corpo. Quando il polpo nuota, il cuore principale rallenta: per questo spesso preferisce strisciare.",
+        "Se un'attività richiede meno di due minuti, falla subito: è una piccola strategia per ridurre l'accumulo di incombenze. Non è una legge universale, ma un utile punto di partenza.",
+        "Le ife dei funghi formano reti sotterranee che collegano organismi e radici. Attraverso queste reti possono avvenire scambi di nutrienti e segnali chimici, in sistemi complessi ancora studiati.",
+        "La luce viaggia a circa 300.000 chilometri al secondo e impiega poco più di otto minuti per arrivare dal Sole alla Terra. Quando guardi il Sole, lo vedi com'era otto minuti fa."
+    };
+    private final String[] details={
+        "La memoria è dinamica. Il consolidamento stabilizza alcune informazioni, ma il recupero può renderle temporaneamente modificabili. Sonno, attenzione ed emozioni influenzano ciò che ricordiamo. Un buon metodo di studio è il richiamo attivo: provare a recuperare un concetto senza guardare gli appunti.",
+        "La diffusione di Rayleigh è molto più intensa per le lunghezze d'onda corte: in condizioni ideali è inversamente proporzionale alla quarta potenza della lunghezza d'onda. Al tramonto la luce attraversa più atmosfera e una parte maggiore del blu viene diffusa fuori dalla linea di vista: prevalgono arancio e rosso.",
+        "Il sangue del polpo contiene emocianina, una proteina con rame che trasporta ossigeno e gli conferisce una tonalità bluastra. Il suo sistema circolatorio è chiuso, una caratteristica insolita tra i molluschi.",
+        "La regola dei due minuti è associata ai metodi di produttività personale. È utile per micro-attività, ma non deve interrompere un lavoro importante: raggruppare le piccole cose può essere più efficiente.",
+        "Queste reti sono spesso chiamate, in modo divulgativo, 'wood wide web'. La metafora non significa che gli alberi si scambino messaggi come esseri umani: gli scambi dipendono da specie, condizioni ambientali e relazioni ecologiche.",
+        "La distanza media Terra-Sole è circa 150 milioni di chilometri. Dividendo questa distanza per la velocità della luce si ottengono circa 499 secondi, cioè 8 minuti e 19 secondi."
+    };
+    @Override public void onCreate(Bundle b){super.onCreate(b); getWindow().setStatusBarColor(navy); getWindow().setNavigationBarColor(navy); createChannel(); showHome(); scheduleDaily(); askNotificationPermission();}
+    private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
+    private void base(String heading){root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(pale);root.setPadding(22,18,22,18);setContentView(root); TextView brand=text("FreeMind  ✦",26,navy,true);root.addView(brand);TextView sub=text(heading,14,blue,true);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.topMargin=12;sp.bottomMargin=14;root.addView(sub,sp); ScrollView scroll=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(1);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1)); LinearLayout nav=new LinearLayout(this);nav.setGravity(Gravity.CENTER);nav.setPadding(0,12,0,0);String[] labels={"Oggi","Quiz","Impostazioni"};for(int i=0;i<3;i++){final int k=i;Button b=button(labels[i],i==current?blue:navy);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,52,1);p.setMargins(4,0,4,0);nav.addView(b,p);b.setOnClickListener(v->{current=k;if(k==0)showHome();else if(k==1)showQuiz();else showSettings();});}root.addView(nav);}
+    private Button button(String s,int c){Button b=new Button(this);b.setText(s);b.setTextColor(Color.WHITE);b.setTextSize(13);b.setAllCaps(false);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(c));return b;}
+    private LinearLayout panel(){LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setPadding(18,18,18,18);p.setBackgroundColor(Color.WHITE);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=14;body.addView(p,lp);return p;}
+    private void showHome(){current=0;base("Una piccola scoperta ogni giorno");int n=new Random().nextInt(titles.length);TextView tag=text("PILLOLA DEL GIORNO",12,blue,true);body.addView(tag);LinearLayout p=panel();p.addView(text(titles[n],22,navy,true));TextView t=text(texts[n],16,Color.DKGRAY,false);t.setPadding(0,12,0,18);p.addView(t);Button more=button("Approfondisci",blue);p.addView(more);more.setOnClickListener(v->showDetail(n));Button another=button("Un'altra pillola",navy);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,52);ap.bottomMargin=18;body.addView(another,ap);another.setOnClickListener(v->showHome());LinearLayout p2=panel();p2.addView(text("Allena la curiosità",19,navy,true));p2.addView(text("Ogni giorno puoi scoprire qualcosa di nuovo, mettere alla prova la memoria e approfondire gli argomenti che ti incuriosiscono.",15,Color.DKGRAY,false));Button quiz=button("Vai al quiz",gold);quiz.setTextColor(navy);p2.addView(quiz);quiz.setOnClickListener(v->{current=1;showQuiz();});}
+    private void showDetail(int n){base("Approfondimento");LinearLayout p=panel();p.addView(text(titles[n],22,navy,true));TextView t=text(details[n],16,Color.DKGRAY,false);t.setPadding(0,14,0,20);p.addView(t);Button back=button("Torna alle pillole",blue);p.addView(back);back.setOnClickListener(v->showHome());}
+    private void showQuiz(){current=1;base("Quiz del giorno");String[][] q={{"Quale fenomeno spiega il colore blu del cielo?","Riflessione","Diffusione di Rayleigh","Rifrazione","1"},{"Quanti cuori ha un polpo?","Uno","Due","Tre","2"},{"Quanto impiega la luce del Sole per arrivare sulla Terra?","Circa 8 minuti","Un'ora","Un secondo","0"}};int n=new Random().nextInt(q.length);LinearLayout p=panel();p.addView(text(q[n][0],20,navy,true));RadioGroup rg=new RadioGroup(this);for(int i=1;i<=3;i++){RadioButton rb=new RadioButton(this);rb.setText(q[n][i]);rb.setTextSize(16);rg.addView(rb);}p.addView(rg);TextView result=text("",16,blue,true);result.setPadding(0,14,0,0);p.addView(result);Button check=button("Verifica risposta",blue);p.addView(check);check.setOnClickListener(v->{int id=rg.getCheckedRadioButtonId();if(id==-1){result.setText("Scegli una risposta.");return;}int idx=rg.indexOfChild(findViewById(id));result.setText(idx==Integer.parseInt(q[n][4])?"Esatto! Ottimo lavoro.":"Non proprio. Riprova con la prossima pillola!");});Button next=button("Nuovo quiz",navy);p.addView(next);next.setOnClickListener(v->showQuiz());}
+    private void showSettings(){current=2;base("Personalizza la tua esperienza");LinearLayout p=panel();p.addView(text("Promemoria quotidiano",20,navy,true));p.addView(text("Scegli l'orario in cui ricevere una pillola di conoscenza.",15,Color.DKGRAY,false));TimePicker tp=new TimePicker(this);tp.setIs24HourView(true);p.addView(tp);Button save=button("Salva orario",blue);p.addView(save);save.setOnClickListener(v->{Calendar c=Calendar.getInstance();if(Build.VERSION.SDK_INT>=23){c.set(Calendar.HOUR_OF_DAY,tp.getHour());c.set(Calendar.MINUTE,tp.getMinute());}else{c.set(Calendar.HOUR_OF_DAY,tp.getCurrentHour());c.set(Calendar.MINUTE,tp.getCurrentMinute());}c.set(Calendar.SECOND,0);if(c.before(Calendar.getInstance()))c.add(Calendar.DAY_OF_YEAR,1);Intent i=new Intent(this,DailyNotificationReceiver.class);PendingIntent pi=PendingIntent.getBroadcast(this,100,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);am.setInexactRepeating(AlarmManager.RTC_WAKEUP,c.getTimeInMillis(),AlarmManager.INTERVAL_DAY,pi);Toast.makeText(this,"Promemoria salvato",Toast.LENGTH_SHORT).show();});}
+    private void createChannel(){if(Build.VERSION.SDK_INT>=26){NotificationChannel c=new NotificationChannel("freemind_daily","Pillola quotidiana",NotificationManager.IMPORTANCE_DEFAULT);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);}}
+    private void scheduleDaily(){/* L'orario viene impostato dalla schermata Impostazioni. */}
+    private void askNotificationPermission(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},7);}
 }
