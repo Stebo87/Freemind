@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,28 +32,29 @@ jobs:
           fi
           mkdir -p extracted
           unzip -q "$ZIP" -d extracted
-          echo "Contenuto ZIP:"
-          find extracted -maxdepth 4 -type f | head -100
 
       - name: Locate Android project
         run: |
           PROJECT=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -n 1)
           if [ -z "$PROJECT" ]; then
-            echo "Non trovo settings.gradle nel file ZIP"
+            echo "Progetto Android non trovato"
             exit 1
           fi
           echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Build APK
-        working-directory: .
         run: |
           cd "$PROJECT"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FreeMind-APK
-          path: extracted/**/build/outputs/apk/debug/*.apk
+          name: FreeMind-APK-v3
+          path: extracted/**/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
